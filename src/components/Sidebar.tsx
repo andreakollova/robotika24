@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Article } from '@/lib/supabase';
 import AdBlock from '@/components/AdBlock';
 import FundingWidget from '@/components/FundingWidget';
@@ -75,7 +76,7 @@ export default function Sidebar({ articles, latestArticles }: { articles: Articl
       </aside>
 
       <Link href="/eshop" style={{ display: 'block', marginTop: 20, borderRadius: 8, overflow: 'hidden' }}>
-        <img src="/eshop-banner.jpg" alt="E-shop - Merch pre fanúšikov robotiky" style={{ width: '100%', height: 'auto', display: 'block' }} />
+        <Image src="/eshop-banner.jpg" alt="E-shop - Merch pre fanúšikov robotiky" width={340} height={170} style={{ width: '100%', height: 'auto', display: 'block' }} />
       </Link>
 
       <div style={{ marginTop: 20 }}>

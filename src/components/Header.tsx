@@ -31,11 +31,11 @@ function BellIcon() {
 }
 
 function FlagSK() {
-  return <img src="https://flagcdn.com/w40/sk.png" srcSet="https://flagcdn.com/w80/sk.png 2x" width="28" height="18" alt="SK" style={{ borderRadius: 2, display: 'block', objectFit: 'cover' }} />;
+  return <img src="/flags/sk.png" width="28" height="18" alt="SK" style={{ borderRadius: 2, display: 'block', objectFit: 'cover' }} />;
 }
 
 function FlagCZ() {
-  return <img src="https://flagcdn.com/w40/cz.png" srcSet="https://flagcdn.com/w80/cz.png 2x" width="28" height="18" alt="CZ" style={{ borderRadius: 2, display: 'block', objectFit: 'cover' }} />;
+  return <img src="/flags/cz.png" width="28" height="18" alt="CZ" style={{ borderRadius: 2, display: 'block', objectFit: 'cover' }} />;
 }
 
 function LangSelector() {

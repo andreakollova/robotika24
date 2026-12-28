@@ -8,7 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import PageTracker from "@/components/PageTracker";
 import LatestNewsBar from "@/components/LatestNewsBar";
 import CopyProtection from "@/components/CopyProtection";
-import AuthGate from "@/components/AuthGate";
+
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
 

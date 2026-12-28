@@ -7,6 +7,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState('');
   const [pass, setPass] = useState('');
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const saved = sessionStorage.getItem('r24-auth');
@@ -14,13 +15,23 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     setLoading(false);
   }, []);
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    if (user === 'admin' && pass === 'admin') {
-      sessionStorage.setItem('r24-auth', 'true');
-      setAuthed(true);
-    } else {
-      alert('Nesprávne prihlasovacie údaje');
+    setError(false);
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user, pass }),
+      });
+      if (res.ok) {
+        sessionStorage.setItem('r24-auth', 'true');
+        setAuthed(true);
+      } else {
+        setError(true);
+      }
+    } catch {
+      setError(true);
     }
   }
 
@@ -32,7 +43,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
         <div style={{ width: '100%', maxWidth: 360, padding: 32 }}>
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
             <img src="/logo.png" alt="robotika24" style={{ height: 48, margin: '0 auto 16px' }} />
-            <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>Prihláste sa pre prístup</p>
+            <p style={{ fontSize: 14, color: 'var(--text-tertiary)' }}>Prihlaste sa pre pristup</p>
           </div>
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <input
@@ -51,8 +62,9 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
               style={{ padding: '12px 16px', fontSize: 15, border: '1px solid var(--border)', borderRadius: 8, outline: 'none', backgroundColor: 'var(--input-bg)', color: 'var(--text-primary)' }}
             />
             <button type="submit" style={{ padding: '12px', fontSize: 15, fontWeight: 700, color: '#fff', backgroundColor: '#cb1e26', borderRadius: 8, border: 'none', cursor: 'pointer' }}>
-              Prihlásiť sa
+              Prihlasit sa
             </button>
+            {error && <p style={{ color: '#dc2626', fontSize: 13, textAlign: 'center' }}>Nespravne prihlasovacie udaje</p>}
           </form>
         </div>
       </div>

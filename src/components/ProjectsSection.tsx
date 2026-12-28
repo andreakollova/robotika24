@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import Image from 'next/image';
 
 type Project = {
   id: string;
@@ -46,8 +47,8 @@ export default async function ProjectsSection() {
             className="group hover:opacity-90"
           >
             {project.image_url ? (
-              <div style={{ aspectRatio: '16/9', overflow: 'hidden', backgroundColor: 'var(--bg-tertiary)' }}>
-                <img src={project.image_url} alt={project.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} className="group-hover:scale-105 transition-transform duration-300" />
+              <div style={{ aspectRatio: '16/9', overflow: 'hidden', backgroundColor: 'var(--bg-tertiary)', position: 'relative' }}>
+                <Image src={project.image_url} alt={project.title} fill sizes="(max-width: 640px) 100vw, 33vw" style={{ objectFit: 'cover' }} className="group-hover:scale-105 transition-transform duration-300" />
               </div>
             ) : (
               <div style={{ aspectRatio: '16/9', backgroundColor: 'var(--bg-tertiary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

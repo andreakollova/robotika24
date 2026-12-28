@@ -103,11 +103,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   if (!article) notFound();
 
-  // Increment views
-  await supabase
+  // Increment views (fire and forget - don't block render)
+  supabase
     .from('articles')
     .update({ views: (article as Article).views + 1 })
-    .eq('id', article.id);
+    .eq('id', article.id)
+    .then(() => {});
 
   const { data: related } = await supabase
     .from('articles')
@@ -188,7 +189,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
           {a.image_url && (
             <div className="rounded-lg overflow-hidden mb-2 relative" style={{ aspectRatio: '16/9' }}>
-              <Image src={a.image_url} alt={a.title} fill sizes="(max-width: 1024px) 100vw, 66vw" style={{ objectFit: 'cover' }} priority unoptimized={a.image_url.startsWith('http')} />
+              <Image src={a.image_url} alt={a.title} fill sizes="(max-width: 1024px) 100vw, 66vw" style={{ objectFit: 'cover' }} priority />
               {a.source_name && (
                 <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
                   Foto: {a.source_name}, tlačové materiály.
@@ -243,6 +244,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                     <h2 key={i} className="text-xl font-bold text-gray-900 mt-8 mb-3">
                       {line.replace('## ', '')}
                     </h2>
+                  );
+                }
+                const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+                if (imgMatch) {
+                  return (
+                    <figure key={i} className="my-6">
+                      <img src={imgMatch[2]} alt={imgMatch[1]} className="w-full rounded-lg" style={{ maxHeight: 400, objectFit: 'contain', backgroundColor: 'var(--bg-secondary)', padding: 16 }} />
+                      {imgMatch[1] && <figcaption className="text-center text-xs text-gray-400 mt-2">{imgMatch[1]}</figcaption>}
+                    </figure>
                   );
                 }
                 if (line.startsWith('- ')) {

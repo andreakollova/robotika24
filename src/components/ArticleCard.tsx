@@ -12,9 +12,6 @@ function timeAgo(dateStr: string) {
   return `pred ${days} ${days === 1 ? 'dňom' : 'dňami'}`;
 }
 
-function isExternal(url: string) {
-  return url.startsWith('http');
-}
 
 export default function ArticleCard({
   article,
@@ -41,7 +38,6 @@ export default function ArticleCard({
               priority={priority}
               style={{ objectFit: 'cover' }}
               className="group-hover:scale-105 transition-transform duration-500"
-              unoptimized={isExternal(article.image_url)}
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
@@ -77,7 +73,6 @@ export default function ArticleCard({
             height={66}
             style={{ objectFit: 'cover', borderRadius: 6, flexShrink: 0 }}
             className="group-hover:opacity-80 transition-opacity"
-            unoptimized={isExternal(article.image_url)}
           />
         )}
         <div className="min-w-0 flex-1">
@@ -102,7 +97,6 @@ export default function ArticleCard({
             sizes="(max-width: 640px) 100vw, 50vw"
             style={{ objectFit: 'cover' }}
             className="group-hover:scale-105 transition-transform duration-500"
-            unoptimized={isExternal(article.image_url)}
           />
         )}
       </div>

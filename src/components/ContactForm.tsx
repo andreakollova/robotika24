@@ -27,7 +27,7 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message, captcha: 'ok' }),
+        body: JSON.stringify({ name, email, message, captchaA: captchaQ.a, captchaB: captchaQ.b, captchaAnswer: parseInt(captchaAnswer) }),
       });
       const data = await res.json();
       if (res.ok) {

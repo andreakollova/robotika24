@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
+import { rateLimit } from '@/lib/rate-limit';
+import { isValidEmail, sanitizeForSlack } from '@/lib/sanitize';
 
 const supabase = createClient(
   'https://odpwfmrllqjdzgbgrxfc.supabase.co',
@@ -10,17 +12,27 @@ const supabase = createClient(
 const SLACK_WEBHOOK = process.env.SLACK_WEBHOOK_URL || '';
 const SLACK_CHANNEL_ID = 'C0C7F44R3UN';
 
-export async function POST(request: Request) {
-  const { email } = await request.json();
+export async function POST(request: NextRequest) {
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || 'unknown';
+  if (!rateLimit(`subscribe:${ip}`, 5, 300_000)) {
+    return NextResponse.json({ error: 'Priveľa pokusov. Skúste neskôr.' }, { status: 429 });
+  }
 
-  if (!email || !email.includes('@')) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+
+  const { email } = body;
+
+  if (!isValidEmail(email)) {
     return NextResponse.json({ error: 'Neplatný email' }, { status: 400 });
   }
 
-  // Hash email for GDPR compliance - we never store the actual email
   const emailHash = createHash('sha256').update(email.toLowerCase().trim()).digest('hex');
 
-  // Check if already subscribed
   const { data: existing } = await supabase
     .from('subscribers')
     .select('id')
@@ -28,26 +40,23 @@ export async function POST(request: Request) {
     .limit(1);
 
   if (existing && existing.length > 0) {
-    return NextResponse.json({ message: 'Už ste prihlásený na odber.' });
+    return NextResponse.json({ message: 'Uz ste prihlaseny na odber.' });
   }
 
-  // Save hashed email
   const { error } = await supabase
     .from('subscribers')
     .insert({ email_hash: emailHash });
 
   if (error) {
-    return NextResponse.json({ error: 'Chyba pri ukladaní' }, { status: 500 });
+    return NextResponse.json({ error: 'Chyba pri ukladani' }, { status: 500 });
   }
 
-  // Get subscriber count
   const { count } = await supabase
     .from('subscribers')
     .select('id', { count: 'exact', head: true });
 
-  // Notify via Slack - only send masked email (first 2 chars + domain)
   const [localPart, domain] = email.split('@');
-  const masked = localPart.substring(0, 2) + '***@' + domain;
+  const masked = sanitizeForSlack(localPart.substring(0, 2) + '***@' + domain, 100);
 
   if (SLACK_WEBHOOK) {
     try {
@@ -56,11 +65,11 @@ export async function POST(request: Request) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           channel: SLACK_CHANNEL_ID,
-          text: `*robotika24 - Nový odberateľ*\n${masked}\nCelkom odberateľov: ${count}`,
+          text: `*robotika24 - Novy odberatel*\n${masked}\nCelkom odberatelov: ${count}`,
         }),
       });
     } catch {}
   }
 
-  return NextResponse.json({ message: 'Úspešne prihlásený na odber!' });
+  return NextResponse.json({ message: 'Uspesne prihlaseny na odber!' });
 }

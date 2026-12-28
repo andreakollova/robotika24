@@ -6,12 +6,16 @@ import Sidebar from '@/components/Sidebar';
 import ProjectsSection from '@/components/ProjectsSection';
 import NewsletterBanner from '@/components/NewsletterBanner';
 import Link from 'next/link';
+import Image from 'next/image';
 import StickyAside from '@/components/StickyAside';
 import CrossArticleImage from '@/components/CrossArticleImage';
 
 export const revalidate = 600;
 
-const inteligencia24 = createClient('https://fxnpgqsztiwqbhvyokgd.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ4bnBncXN6dGl3cWJodnlva2dkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1NDgwMjAsImV4cCI6MjEwNzEyNDAyMH0.rFLYq5g-HPFuNFDK8mGybsiOnU_CjAeWNsF8brXB6O4');
+const inteligencia24 = createClient(
+  process.env.INTELIGENCIA24_SUPABASE_URL || 'https://fxnpgqsztiwqbhvyokgd.supabase.co',
+  process.env.INTELIGENCIA24_SUPABASE_ANON_KEY || ''
+);
 
 const fields = 'id, title, slug, excerpt, image_url, author, views, published_at, video_url, categories(name, slug)';
 
@@ -50,27 +54,10 @@ async function getArticles() {
     .from('articles').select('title, slug, image_url, published_at')
     .eq('is_published', true).order('published_at', { ascending: false }).limit(12);
 
-  const crossRaw = (inteligencia24Articles || []).map((a: any) => ({
+  const crossArticles = (inteligencia24Articles || []).slice(0, 6).map((a: any) => ({
     ...a,
     image_url: a.image_url?.startsWith('/') ? `https://www.inteligencia24.sk${a.image_url}` : a.image_url,
   }));
-
-  // Check which images are actually reachable (with short timeout)
-  const checked = await Promise.all(
-    crossRaw.map(async (a: any) => {
-      if (!a.image_url) return { ...a, image_ok: false };
-      try {
-        const res = await fetch(a.image_url, { method: 'HEAD', signal: AbortSignal.timeout(3000) });
-        return { ...a, image_ok: res.ok };
-      } catch {
-        return { ...a, image_ok: false };
-      }
-    })
-  );
-  // Prefer articles with working images, take up to 6
-  const withImg = checked.filter((a: any) => a.image_ok);
-  const withoutImg = checked.filter((a: any) => !a.image_ok);
-  const crossArticles = [...withImg, ...withoutImg].slice(0, 6);
 
   return { hero, heroSide, grid, popular, latest, byCategory, videoArticles, crossArticles };
 }
@@ -140,9 +127,9 @@ export default async function Home() {
                   <div className="scrollbar-hide" style={{ display: 'flex', gap: 16, overflowX: 'auto', paddingBottom: 8 }}>
                     {visibleArticles.map((article) => (
                       <Link key={article.id} href={`/clanok/${article.slug}`} className="group" style={{ flexShrink: 0, width: 220, textDecoration: 'none' }}>
-                        <div style={{ borderRadius: 8, overflow: 'hidden', marginBottom: 8, backgroundColor: 'var(--bg-tertiary)', width: 220, height: 138 }}>
+                        <div style={{ borderRadius: 8, overflow: 'hidden', marginBottom: 8, backgroundColor: 'var(--bg-tertiary)', width: 220, height: 138, position: 'relative' }}>
                           {article.image_url && (
-                            <img src={article.image_url} alt={article.title} loading="lazy" style={{ width: 220, height: 138, objectFit: 'cover', display: 'block' }} />
+                            <Image src={article.image_url} alt={article.title} width={220} height={138} loading="lazy" style={{ objectFit: 'cover', display: 'block' }} sizes="220px" />
                           )}
                         </div>
                         <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.35, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const }} className="group-hover:text-[#cb1e26] transition-colors">{article.title}</h3>

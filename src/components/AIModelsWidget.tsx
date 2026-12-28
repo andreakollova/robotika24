@@ -1,8 +1,8 @@
 const models = [
-  { category: 'Inteligencia', name: 'Claude Opus 4.6', domain: 'anthropic.com' },
-  { category: 'Rýchlosť', name: 'Gemini 2.5 Flash', domain: 'deepmind.google' },
-  { category: 'Latencia', name: 'Gemini Flash-Lite', domain: 'deepmind.google' },
-  { category: 'Najlacnejší', name: 'GPT-6 Luna', domain: 'openai.com' },
+  { category: 'Inteligencia', name: 'Claude Opus 4.6', icon: '/favicons/anthropic.png' },
+  { category: 'Rýchlosť', name: 'Gemini 2.5 Flash', icon: '/favicons/deepmind.png' },
+  { category: 'Latencia', name: 'Gemini Flash-Lite', icon: '/favicons/deepmind.png' },
+  { category: 'Najlacnejší', name: 'GPT-6 Luna', icon: '/favicons/openai.png' },
 ];
 
 export default function AIModelsWidget() {
@@ -16,7 +16,7 @@ export default function AIModelsWidget() {
         {models.map((m) => (
           <div key={m.category} style={{ display: 'flex', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid var(--border-light)', gap: 12 }}>
             <div style={{ width: 32, height: 32, borderRadius: 8, overflow: 'hidden', flexShrink: 0, backgroundColor: 'var(--bg-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <img src={`https://www.google.com/s2/favicons?domain=${m.domain}&sz=32`} alt={m.name} width={32} height={32} loading="lazy" style={{ objectFit: 'contain' }} />
+              <img src={m.icon} alt={m.name} width={32} height={32} loading="lazy" style={{ objectFit: 'contain' }} />
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>{m.name}</div>

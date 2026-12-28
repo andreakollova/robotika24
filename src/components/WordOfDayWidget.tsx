@@ -2,15 +2,25 @@ import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 
 export default async function WordOfDayWidget() {
+  // Count total terms and pick one by day index
+  const { count } = await supabase
+    .from('glossary')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_published', true);
+
+  if (!count || count === 0) return null;
+
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  const offset = dayOfYear % count;
+
   const { data: terms } = await supabase
     .from('glossary')
     .select('term_en, term_sk, slug, explanation')
-    .eq('is_published', true);
+    .eq('is_published', true)
+    .range(offset, offset);
 
-  if (!terms || terms.length === 0) return null;
-
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-  const term = terms[dayOfYear % terms.length];
+  const term = terms?.[0];
+  if (!term) return null;
 
   return (
     <div style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', marginTop: 20 }}>
